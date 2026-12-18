@@ -1,41 +1,42 @@
-# Publish the npm wrapper (npm/) on a version tag, after release.yml has uploaded
-# the binaries that the wrapper downloads.
+# Publish @munhq/sealkeep to npm on a version tag, with npm trusted publishing (OIDC) and
+# provenance, through the shared workflow of munhq/.github. No npm token exists.
 #
-# Authentication: an NPM_TOKEN secret for the first publish (npm has no package
-# settings page before the package exists). Then configure Trusted Publishing on
-# npmjs.com (Packages -> @munhq/sealkeep -> Settings -> Trusted Publisher: GitHub
-# Actions, owner munhq, repo sealkeep, workflow release-npm.yml) and delete the
-# secret: the publish step uses the token only while the secret exists, and OIDC
-# (id-token: write) after that. OIDC needs Node 22 and npm 11.5.1 or later.
+# npmjs.com -> @munhq/sealkeep -> Settings -> Trusted Publisher: GitHub Actions, owner munhq,
+# repository sealkeep, workflow release-npm.yml, environment npm. npm checks THIS
+# file's name, so it stays release-npm.yml. munhq/.github README.md has the rest.
+#
+# The checks job holds what only this repository knows: the manifests agree on
+# the version, the resolver matches the release matrix, and the wrapper fetches
+# the release binary and answers an MCP handshake. The publish waits for it.
 name: release-npm
+
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
-      dry_run:
+      dry-run:
         description: Pack and check, but do not publish
         type: boolean
         default: true
-permissions:
-  contents: read
-  id-token: write
+
+permissions: {}
+
 jobs:
-  publish:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
-          registry-url: "https://registry.npmjs.org"
-      - name: npm new enough for OIDC
-        run: npm install -g npm@11.6.2 && npm --version
+          node-version: "24"
+          package-manager-cache: false
       - name: The versions agree
-        id: v
         env:
           REF_TYPE: ${{ github.ref_type }}
         run: |
@@ -53,22 +54,22 @@ jobs:
           if [ "$REF_TYPE" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$PKG" ]; then
             echo "::error::tag $GITHUB_REF_NAME, npm/package.json $PKG"; exit 1
           fi
-          echo "version=$PKG" >> "$GITHUB_OUTPUT"
       - name: The resolver matches the release matrix
         run: node npm/bin/selftest.js
       - name: Wait for the release assets
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.v.outputs.version }}
         run: |
           for i in $(seq 1 60); do
-            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx SHA256SUMS; then
+            if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx SHA256SUMS; then
               echo "assets are up"; exit 0
             fi
-            echo "waiting for $TAG assets ($i/60)"; sleep 20
+            echo "waiting for $GITHUB_REF_NAME assets ($i/60)"; sleep 20
           done
           echo "::error::the release assets did not appear in 20 minutes"; exit 1
       - name: The wrapper fetches and starts the server
+        if: github.ref_type == 'tag'
         working-directory: npm
         run: |
           node bin/postinstall.js
@@ -83,24 +84,14 @@ jobs:
               process.exit(1);
             }
             console.log(`handshake ok: ${got.name} ${got.version}`);'
-          rm -f handshake.json
-      - name: Skip when npm has this version
-        id: already
-        env:
-          VERSION: ${{ steps.v.outputs.version }}
-        run: |
-          if npm view "@munhq/sealkeep@$VERSION" version >/dev/null 2>&1; then
-            echo "done=true" >> "$GITHUB_OUTPUT"; echo "::notice::@munhq/sealkeep@$VERSION is already on npm"
-          else
-            echo "done=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Pack (dry run)
-        if: inputs.dry_run
-        working-directory: npm
-        run: npm publish --dry-run --access public
-      - name: Publish
-        if: "!inputs.dry_run && steps.already.outputs.done != 'true'"
-        working-directory: npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance
+
+  publish:
+    needs: checks
+    permissions:
+      contents: read
+      id-token: write
+    uses: munhq/.github/.github/workflows/npm-publish.yml@c55e73cf8e19c318638976e5c0b1c70f441d3d52 # 2026-12-18
+    with:
+      package-dir: npm
+      wait-for-asset: SHA256SUMS
+      dry-run: ${{ inputs.dry-run || false }}
