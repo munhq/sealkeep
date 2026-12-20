@@ -133,6 +133,10 @@ impl Prepared {
     /// redacted on their way to the terminal. Returns the exit code.
     pub fn run_streamed(self) -> Result<i32> {
         self.log(None)?;
+        // The handlers exist before the command starts: a SIGTERM between the start and the handlers would kill
+        // sealkeep and leave the command running.
+        #[cfg(unix)]
+        let signals = SignalForward::install()?;
         let mut child = self
             .command()
             .stdin(Stdio::inherit())
@@ -142,6 +146,8 @@ impl Prepared {
             .with_context(|| format!("start `{}`", self.spec.argv[0]))?;
         let out = child.stdout.take().expect("stdout is piped");
         let err = child.stderr.take().expect("stderr is piped");
+        #[cfg(unix)]
+        let forward = signals.start(child.id());
         let status = std::thread::scope(|s| {
             let r = &self.redactor;
             let a = s.spawn(move || pump(r, out, std::io::stdout()));
@@ -151,6 +157,8 @@ impl Prepared {
             let _ = b.join();
             status
         })?;
+        #[cfg(unix)]
+        forward.stop();
         drop(self.dotenv);
         Ok(exit_code(status))
     }
@@ -274,6 +282,61 @@ fn read_capped(mut from: impl Read, limit: usize) -> (Vec<u8>, bool) {
         }
     }
     (kept, truncated)
+}
+
+/// The stop signals of a service manager reach the command, and sealkeep stays until the command exits, so the redaction
+/// of its output goes on during a drain. Before this, `systemctl --user stop` of a desk runner under `sealkeep run`
+/// killed sealkeep with SIGTERM, and the runner never received the signal of its drain.
+/// - SIGTERM and SIGHUP go to the command.
+/// - SIGINT stays with sealkeep: the terminal sends it to the whole foreground group, so the command already has it, and
+///   a second copy would count as a second stop.
+#[cfg(unix)]
+struct SignalForward {
+    handle: signal_hook::iterator::Handle,
+    thread: std::thread::JoinHandle<()>,
+}
+
+/// The signal handlers of a run, installed before the command starts.
+#[cfg(unix)]
+struct SignalHandlers(signal_hook::iterator::Signals);
+
+#[cfg(unix)]
+impl SignalForward {
+    fn install() -> Result<SignalHandlers> {
+        use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
+        signal_hook::iterator::Signals::new([SIGTERM, SIGHUP, SIGINT])
+            .map(SignalHandlers)
+            .context("install the signal handlers of the run")
+    }
+}
+
+#[cfg(unix)]
+impl SignalHandlers {
+    /// Pass each signal that arrived since the install, and each later one, to the command.
+    fn start(self, pid: u32) -> SignalForward {
+        let mut signals = self.0;
+        let handle = signals.handle();
+        let thread = std::thread::spawn(move || {
+            for sig in signals.forever() {
+                if sig == signal_hook::consts::SIGINT {
+                    continue;
+                }
+                // SAFETY: kill takes the pid of the child; the thread stops right after sealkeep reaps the child.
+                unsafe { libc::kill(pid as libc::pid_t, sig) };
+            }
+        });
+        SignalForward { handle, thread }
+    }
+}
+
+#[cfg(unix)]
+impl SignalForward {
+    fn stop(self) {
+        self.handle.close();
+        if self.thread.join().is_err() {
+            eprintln!("sealkeep: the signal thread of the run ended with a panic");
+        }
+    }
 }
 
 fn exit_code(status: ExitStatus) -> i32 {

@@ -869,6 +869,55 @@ fn store_and_alias_config_commands() {
         .success();
 }
 
+#[test]
+fn run_passes_sigterm_to_the_command_and_waits_for_its_end() {
+    // A service manager stops `sealkeep run` with SIGTERM: the command gets it and ends on its own, and sealkeep keeps
+    // the redaction of its output until then, and exits with the code of the command.
+    // The command says that its trap is set through a FIFO: sealkeep holds back the end of the output by the length of
+    // the longest secret minus one, so a short line on stdout does not pass before more output follows.
+    let env = Env::new();
+    env.set("API_KEY", SECRET);
+    let fifo = env.path("ready");
+    let c_fifo = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
+    // SAFETY: mkfifo takes a valid C string of a path in the temporary folder of the test.
+    assert_eq!(unsafe { libc::mkfifo(c_fifo.as_ptr(), 0o600) }, 0);
+    let mut child = std::process::Command::new(assert_cmd::cargo::cargo_bin("sealkeep"))
+        .args(["run", "API_KEY", "--", "sh", "-c"])
+        .arg("trap 'echo drained $API_KEY; exit 0' TERM; echo ready > ready; while :; do sleep 0.1; done")
+        .env("SEALKEEP_TEST_KEYRING_FILE", env.path("keyring.ron"))
+        .env("SEALKEEP_CONFIG", env.path("config.toml"))
+        .env("SEALKEEP_AUDIT_LOG", env.path("audit.jsonl"))
+        .env("XDG_RUNTIME_DIR", env.dir.path())
+        .current_dir(env.dir.path())
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let mut out = child.stdout.take().unwrap();
+    // The open of the FIFO returns when the command opens it to write: the trap is set then.
+    let ready = std::fs::read_to_string(&fifo).unwrap();
+    assert_eq!(ready.trim(), "ready");
+    // SAFETY: kill takes the pid of the sealkeep process of this test.
+    assert_eq!(
+        unsafe { libc::kill(child.id() as libc::pid_t, libc::SIGTERM) },
+        0
+    );
+    let mut rest = String::new();
+    out.read_to_string(&mut rest).unwrap();
+    let status = child.wait().unwrap();
+    assert!(
+        rest.contains("drained [sealkeep:API_KEY]"),
+        "the command drained: {rest:?}"
+    );
+    assert!(!rest.contains(SECRET), "the value stays redacted: {rest:?}");
+    assert_eq!(
+        status.code(),
+        Some(0),
+        "sealkeep exits with the code of the command"
+    );
+}
+
 // ── MCP ─────────────────────────────────────────────────────────────────────
 
 #[test]
