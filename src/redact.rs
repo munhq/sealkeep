@@ -173,6 +173,9 @@ pub struct Redactor {
     ac: Option<AhoCorasick>,
     labels: Vec<Vec<u8>>,
     holdback: usize,
+    /// No form of a secret holds a newline, so a match lies inside one line: the bytes up to the last newline of a
+    /// stream are complete, and they leave at once. A log line under `sealkeep run` waited for the next output before.
+    lines: bool,
 }
 
 impl Redactor {
@@ -197,9 +200,11 @@ impl Redactor {
                 ac: None,
                 labels,
                 holdback: 0,
+                lines: true,
             };
         }
         let longest = patterns.iter().map(Vec::len).max().unwrap_or(0);
+        let lines = !patterns.iter().any(|p| p.contains(&b'\n'));
         let ac = AhoCorasickBuilder::new()
             .match_kind(MatchKind::LeftmostLongest)
             .build(&patterns)
@@ -208,6 +213,7 @@ impl Redactor {
             ac: Some(ac),
             labels,
             holdback: longest.saturating_sub(1),
+            lines,
         }
     }
 
@@ -298,7 +304,12 @@ impl RedactStream<'_> {
         self.pending.extend_from_slice(chunk);
         // A match that starts before `safe` is complete in the buffer: a longer
         // pattern that starts there would need more than `holdback` bytes after it.
-        let safe = self.pending.len().saturating_sub(self.r.holdback);
+        let mut safe = self.pending.len().saturating_sub(self.r.holdback);
+        if self.r.lines
+            && let Some(nl) = self.pending.iter().rposition(|&b| b == b'\n')
+        {
+            safe = safe.max(nl + 1);
+        }
         let mut out = Vec::with_capacity(self.pending.len());
         let mut cursor = 0;
         for m in ac.find_iter(&self.pending) {
@@ -339,6 +350,26 @@ mod tests {
 
     fn r() -> Redactor {
         Redactor::new([("API_KEY", "sk-live-abc123"), ("PASS", "p@ss w\"rd")])
+    }
+
+    #[test]
+    fn a_complete_line_leaves_the_stream_at_once() {
+        let r = r();
+        let mut s = r.stream();
+        assert_eq!(s.push(b"ready\n"), b"ready\n".to_vec());
+        // The part after the last newline waits: a secret may start in it.
+        assert_eq!(
+            s.push(b"key=sk-live-abc123\nkey=sk-li"),
+            b"key=[sealkeep:API_KEY]\n".to_vec()
+        );
+        assert_eq!(s.push(b"ve-abc123\n"), b"key=[sealkeep:API_KEY]\n".to_vec());
+        // A secret with a newline keeps the hold-back of its length.
+        let pem = Redactor::new([("PEM", "-----BEGIN KEY-----\nabcdefghijklmnop")]);
+        let mut p = pem.stream();
+        assert!(
+            p.push(b"ok\n").is_empty(),
+            "a line waits while a secret may cross it"
+        );
     }
 
     #[test]

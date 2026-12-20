@@ -873,8 +873,7 @@ fn store_and_alias_config_commands() {
 fn run_passes_sigterm_to_the_command_and_waits_for_its_end() {
     // A service manager stops `sealkeep run` with SIGTERM: the command gets it and ends on its own, and sealkeep keeps
     // the redaction of its output until then, and exits with the code of the command.
-    // The command says that its trap is set through a FIFO: sealkeep holds back the end of the output by the length of
-    // the longest secret minus one, so a short line on stdout does not pass before more output follows.
+    // The command says through a FIFO that its trap is set, so the test sends the signal after the trap exists.
     let env = Env::new();
     env.set("API_KEY", SECRET);
     let fifo = env.path("ready");
