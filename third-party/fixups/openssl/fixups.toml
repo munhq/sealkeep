@@ -1,0 +1,10 @@
+cargo_env = true
+
+# The build script of this crate reads the version of OpenSSL and the list of disabled algorithms from DEP_OPENSSL_VERSION_NUMBER and
+# DEP_OPENSSL_CONF, which the build script of openssl-sys exports to it in a cargo build and Buck2 does not pass on. The values are those
+# of libssl-dev in the runner image (OpenSSL 3.5.7, Debian 13): a new image with another OpenSSL needs the new values here
+# (print them with a genrule: `printf '#include <openssl/opensslconf.h>' | gcc -E -dM -x c -` and the OPENSSL_NO_ macros; a grep of the headers also finds the ones inside conditionals, which are wrong).
+[buildscript.run]
+rustc_link_lib = true
+rustc_link_search = true
+env = { OPT_LEVEL = "0", DEBUG = "false", PROFILE = "debug", TARGET = "x86_64-unknown-linux-gnu", HOST = "x86_64-unknown-linux-gnu", DEP_OPENSSL_VERSION_NUMBER = "30500070", DEP_OPENSSL_CONF = "OPENSSL_NO_ASAN,OPENSSL_NO_BROTLI,OPENSSL_NO_BROTLI_DYNAMIC,OPENSSL_NO_CAPIENG,OPENSSL_NO_CRYPTO_MDEBUG,OPENSSL_NO_CRYPTO_MDEBUG_BACKTRACE,OPENSSL_NO_DEMOS,OPENSSL_NO_DEVCRYPTOENG,OPENSSL_NO_EGD,OPENSSL_NO_EXTERNAL_TESTS,OPENSSL_NO_FIPS_JITTER,OPENSSL_NO_FUZZ_AFL,OPENSSL_NO_FUZZ_LIBFUZZER,OPENSSL_NO_H3DEMO,OPENSSL_NO_HEARTBEATS,OPENSSL_NO_HQINTEROP,OPENSSL_NO_IDEA,OPENSSL_NO_JITTER,OPENSSL_NO_MD2,OPENSSL_NO_MDC2,OPENSSL_NO_MSAN,OPENSSL_NO_PIE,OPENSSL_NO_RC5,OPENSSL_NO_RDRAND,OPENSSL_NO_SCTP,OPENSSL_NO_SSL3,OPENSSL_NO_SSL3_METHOD,OPENSSL_NO_SSLKEYLOG,OPENSSL_NO_STATIC_ENGINE,OPENSSL_NO_TRACE,OPENSSL_NO_UBSAN,OPENSSL_NO_UPLINK,OPENSSL_NO_WEAK_SSL_CIPHERS,OPENSSL_NO_WINSTORE,OPENSSL_NO_ZLIB_DYNAMIC,OPENSSL_NO_ZSTD_DYNAMIC" }

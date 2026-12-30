@@ -1,0 +1,8 @@
+cargo_env = true
+
+# The build script finds OpenSSL with pkg-config (libssl-dev of the runner image) and sets the cfgs of the version and of the disabled
+# algorithms, and the link flags.
+[buildscript.run]
+rustc_link_lib = true
+rustc_link_search = true
+env = { OPT_LEVEL = "0", DEBUG = "false", PROFILE = "debug", TARGET = "x86_64-unknown-linux-gnu", HOST = "x86_64-unknown-linux-gnu" }

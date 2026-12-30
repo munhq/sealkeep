@@ -1,0 +1,4 @@
+# indexmap 1.x sets the cfg `has_std` in a build script (autocfg), and the cfg gives IndexMap its default hasher. The cfg is set here
+# for every version: the build script is no part of the Buck2 graph, and an unused cfg does no harm in 2.x.
+cargo_env = true
+cfgs = ["has_std"]
