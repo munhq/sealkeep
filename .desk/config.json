@@ -10,19 +10,48 @@
     {
       "name": "root",
       "command": "sh .desk/workflows/buck-base/scripts/buck-run.sh build //:check //:test-runs",
-      "timeoutMinutes": 30
+      "timeoutMinutes": 30,
+      "paths": [
+        ".buckconfig",
+        ".desk/**",
+        "BUCK",
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/**",
+        "tests/**",
+        "third-party/**"
+      ]
     },
     {
       "name": "lint",
       "command": "sh .desk/workflows/buck-rust/scripts/clippy.sh",
       "stage": "main",
-      "timeoutMinutes": 20
+      "timeoutMinutes": 20,
+      "paths": [
+        ".buckconfig",
+        ".desk/**",
+        "BUCK",
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/**",
+        "tests/**",
+        "third-party/**"
+      ]
     },
     {
       "name": "format",
       "command": "sh .desk/workflows/buck-rust/scripts/fmt.sh",
       "stage": "land",
-      "timeoutMinutes": 10
+      "timeoutMinutes": 10,
+      "paths": [
+        ".buckconfig",
+        ".desk/**",
+        "BUCK",
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/**",
+        "tests/**"
+      ]
     },
     {
       "name": "release-macos",
