@@ -17,7 +17,7 @@ base64 = "0.23.1"
 clap = { version = "4.6.7", features = ["derive", "env"] }
 directories = "6.0.0"
 keyring-core = "1.0.0"
-rmcp = { version = "3.5.1", features = ["server", "transport-io", "macros"] }
+rmcp = { version = "3.17.1", features = ["server", "transport-io", "macros"] }
 rpassword = "7.5.4"
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }

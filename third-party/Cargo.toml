@@ -21,7 +21,7 @@ directories = { version = "=6.0.0", default-features = false, features = [] }
 keyring-core = { version = "=1.0.0", default-features = false, features = ["sample"] }
 libc = { version = "=0.2.192", default-features = false, features = ["default", "std"] }
 predicates = { version = "=3.1.4", default-features = false, features = ["color", "default", "diff", "float-cmp", "normalize-line-endings", "regex"] }
-rmcp = { version = "=3.5.1", default-features = false, features = ["base64", "default", "macros", "schemars", "server", "transport-async-rw", "transport-io", "uuid"] }
+rmcp = { version = "=3.17.1", default-features = false, features = ["base64", "chrono", "default", "macros", "schemars", "server", "skill-digest", "transport-async-rw", "transport-io", "uuid"] }
 rpassword = { version = "=7.5.4", default-features = false, features = [] }
 schemars = { version = "=1.2.3", default-features = false, features = ["chrono04", "default", "derive", "schemars_derive", "std"] }
 secret-service = { version = "=5.2.0", default-features = false, features = ["crypto-rust"] }
@@ -31,7 +31,7 @@ sha2 = { version = "=0.11.1", default-features = false, features = ["alloc", "de
 signal-hook = { version = "=0.3.18", default-features = false, features = ["channel", "default", "iterator"] }
 tempfile = { version = "=3.27.0", default-features = false, features = ["default", "getrandom"] }
 time = { version = "=0.3.55", default-features = false, features = ["alloc", "default", "formatting", "macros", "parsing", "serde", "std"] }
-tokio = { version = "=1.55.1", default-features = false, features = ["bytes", "default", "io-std", "io-util", "macros", "rt", "rt-multi-thread", "sync", "time", "tokio-macros"] }
+tokio = { version = "=1.55.1", default-features = false, features = ["bytes", "default", "io-std", "io-util", "libc", "macros", "mio", "net", "rt", "rt-multi-thread", "socket2", "sync", "time", "tokio-macros"] }
 toml = { version = "=1.1.8+spec-1.1.0", default-features = false, features = ["default", "display", "parse", "serde", "std"] }
 ureq = { version = "=3.5.0", default-features = false, features = ["_ring", "_rustls", "_tls", "default", "gzip", "json", "rustls", "rustls-no-provider", "rustls-webpki-roots"] }
 webbrowser = { version = "=1.2.4", default-features = false, features = [] }
