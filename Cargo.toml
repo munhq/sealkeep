@@ -12,7 +12,7 @@ categories = ["command-line-utilities", "authentication"]
 
 [dependencies]
 aho-corasick = "1.1.5"
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 base64 = "0.23.1"
 clap = { version = "4.6.7", features = ["derive", "env"] }
 directories = "6.0.0"
@@ -21,10 +21,10 @@ rmcp = { version = "3.5.1", features = ["server", "transport-io", "macros"] }
 rpassword = "7.5.4"
 schemars = "1.2.3"
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+serde_json = "1.0.158"
 sha2 = "0.11.1"
 time = { version = "0.3.55", features = ["formatting", "serde"] }
-tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "io-std"] }
+tokio = { version = "1.55.1", features = ["rt-multi-thread", "macros", "io-std"] }
 toml = "1.1.8"
 ureq = { version = "3.5.0", features = ["json"] }
 webbrowser = "1.2.4"
@@ -41,8 +41,8 @@ secret-service = { version = "5.2.0", features = ["crypto-rust"] }
 zbus = { version = "5.19.0", default-features = false, features = ["blocking-api", "async-io"] }
 
 [target.'cfg(unix)'.dependencies]
-libc = "0.2.190"
-signal-hook = "0.3"
+libc = "0.2.192"
+signal-hook = "0.3.18"
 
 [features]
 # A file-backed keyring for the integration tests. Release builds leave it out.

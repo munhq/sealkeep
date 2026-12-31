@@ -13,7 +13,7 @@ path = "top.rs"
 
 [dependencies]
 aho-corasick = { version = "=1.1.5", default-features = false, features = ["default", "perf-literal", "std"] }
-anyhow = { version = "=1.0.104", default-features = false, features = ["default", "std"] }
+anyhow = { version = "=1.0.105", default-features = false, features = ["default", "std"] }
 assert_cmd = { version = "=2.2.2", default-features = false, features = [] }
 base64 = { version = "=0.23.1", default-features = false, features = ["alloc", "default", "simd-unsafe", "std"] }
 clap = { version = "=4.6.7", default-features = false, features = ["color", "default", "derive", "env", "error-context", "help", "std", "suggestions", "usage"] }
@@ -26,12 +26,12 @@ rpassword = { version = "=7.5.4", default-features = false, features = [] }
 schemars = { version = "=1.2.3", default-features = false, features = ["chrono04", "default", "derive", "schemars_derive", "std"] }
 secret-service = { version = "=5.2.0", default-features = false, features = ["crypto-rust"] }
 serde = { version = "=1.0.230", default-features = false, features = ["alloc", "default", "derive", "rc", "serde_derive", "std"] }
-serde_json = { version = "=1.0.157", default-features = false, features = ["alloc", "default", "std"] }
+serde_json = { version = "=1.0.158", default-features = false, features = ["alloc", "default", "std"] }
 sha2 = { version = "=0.11.1", default-features = false, features = ["alloc", "default", "oid"] }
 signal-hook = { version = "=0.3.18", default-features = false, features = ["channel", "default", "iterator"] }
 tempfile = { version = "=3.27.0", default-features = false, features = ["default", "getrandom"] }
 time = { version = "=0.3.55", default-features = false, features = ["alloc", "default", "formatting", "macros", "parsing", "serde", "std"] }
-tokio = { version = "=1.54.1", default-features = false, features = ["bytes", "default", "io-std", "io-util", "macros", "rt", "rt-multi-thread", "sync", "time", "tokio-macros"] }
+tokio = { version = "=1.55.1", default-features = false, features = ["bytes", "default", "io-std", "io-util", "macros", "rt", "rt-multi-thread", "sync", "time", "tokio-macros"] }
 toml = { version = "=1.1.8+spec-1.1.0", default-features = false, features = ["default", "display", "parse", "serde", "std"] }
 ureq = { version = "=3.5.0", default-features = false, features = ["_ring", "_rustls", "_tls", "default", "gzip", "json", "rustls", "rustls-no-provider", "rustls-webpki-roots"] }
 webbrowser = { version = "=1.2.4", default-features = false, features = [] }
