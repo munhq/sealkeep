@@ -54,8 +54,19 @@
       ]
     },
     {
+      "name": "release-programs",
+      "command": "sh .desk/workflows/buck-base/scripts/buck-run.sh build //:release-macos //:release-linux-windows",
+      "stage": "land",
+      "timeoutMinutes": 40,
+      "paths": [
+        "Cargo.toml",
+        "BUCK.extra",
+        ".desk/config.json"
+      ]
+    },
+    {
       "name": "release-macos",
-      "command": "macos-release.sh sealkeep com.munhq.sealkeep dist/macos && for f in dist/macos/*; do rcodesign print-signature-info \"$f\" | grep -E 'identifier|team_name|signed_with|time_stamp|runtime' ; done && (cd dist/macos && sha256sum sealkeep-darwin-* > SHA256SUMS-macos && cat SHA256SUMS-macos)",
+      "command": "mkdir -p dist/macos && DESK_IMAGE_ROOT=dist/macos sh .desk/workflows/buck-node/scripts/image-target.sh //:release-macos && release-sign.sh --unsigned com.munhq.sealkeep dist/macos && for f in dist/macos/*; do rcodesign print-signature-info \"$f\" | grep -E 'identifier|team_name|signed_with|time_stamp|runtime' ; done && (cd dist/macos && sha256sum sealkeep-darwin-* > SHA256SUMS-macos && cat SHA256SUMS-macos)",
       "paths": [
         "Cargo.toml",
         ".desk/config.json"
@@ -75,7 +86,7 @@
     },
     {
       "name": "release-linux-windows",
-      "command": "release-build.sh sealkeep dist/release",
+      "command": "mkdir -p dist/release && DESK_IMAGE_ROOT=dist/release sh .desk/workflows/buck-node/scripts/image-target.sh //:release-linux-windows && release-sign.sh com.munhq.sealkeep dist/release",
       "paths": [
         "Cargo.toml",
         ".desk/config.json"
@@ -100,14 +111,20 @@
     {
       "repo": "munhq/desk",
       "path": ".desk/workflows/buck-base",
-      "at": 1369,
+      "at": 1380,
       "subpath": "workflows/buck-base"
     },
     {
       "repo": "munhq/desk",
       "path": ".desk/workflows/buck-rust",
-      "at": 1369,
+      "at": 1380,
       "subpath": "workflows/buck-rust"
+    },
+    {
+      "repo": "munhq/desk",
+      "path": ".desk/workflows/buck-node",
+      "at": 1380,
+      "subpath": "workflows/buck-node"
     }
   ]
 }

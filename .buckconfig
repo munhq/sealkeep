@@ -2,6 +2,7 @@
 # NativeLink serves the result of an action whose inputs did not change. The remote cache is NativeLink: a runner
 # passes its address with -c buck2_re_client.*_address=... and -c desk.remote_cache=true (scripts/check.sh).
 [cells]
+desk_node = .desk/workflows/buck-node
 root = .
 prelude = prelude
 toolchains = .desk/workflows/buck-base/toolchains

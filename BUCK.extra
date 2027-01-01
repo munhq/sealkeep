@@ -1,0 +1,11 @@
+# The programs of a release. The checks of the release sign them on the machine of the build, which has the keys.
+load("@desk_node//:release.bzl", "rust_release")
+
+rust_release(
+    program = "sealkeep",
+    groups = {
+        "release-macos": ["aarch64-apple-darwin", "x86_64-apple-darwin"],
+        "release-linux-windows": ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-gnu"],
+    },
+    srcs = glob(["src/**"]) + ["Cargo.toml", "Cargo.lock", "plugin/skills/sealkeep/SKILL.md"],
+)
