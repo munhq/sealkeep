@@ -9121,24 +9121,24 @@ alias(
 )
 
 http_archive(
-    name = "sha2-0.11.1.crate",
-    sha256 = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19",
-    size_bytes = 32748,
-    strip_prefix = "sha2-0.11.1",
-    urls = ["https://static.crates.io/crates/sha2/0.11.1/download"],
+    name = "sha2-0.11.3.crate",
+    sha256 = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c",
+    size_bytes = 33999,
+    strip_prefix = "sha2-0.11.3",
+    urls = ["https://static.crates.io/crates/sha2/0.11.3/download"],
     visibility = [],
 )
 
 cargo.rust_library(
     name = "sha2-0.11",
-    srcs = [":sha2-0.11.1.crate"],
+    srcs = [":sha2-0.11.3.crate"],
     crate = "sha2",
-    crate_root = "sha2-0.11.1.crate/src/lib.rs",
+    crate_root = "sha2-0.11.3.crate/src/lib.rs",
     edition = "2024",
     env = {
         "CARGO_BIN_NAME": "sha2",
         "CARGO_CRATE_NAME": "sha2",
-        "CARGO_MANIFEST_DIR": "sha2-0.11.1.crate",
+        "CARGO_MANIFEST_DIR": "sha2-0.11.3.crate",
         "CARGO_PKG_AUTHORS": "RustCrypto Developers",
         "CARGO_PKG_DESCRIPTION": "Pure Rust implementation of the SHA-2 hash function family\nincluding SHA-224, SHA-256, SHA-384, and SHA-512.\n",
         "CARGO_PKG_HOMEPAGE": "",
@@ -9146,10 +9146,10 @@ cargo.rust_library(
         "CARGO_PKG_README": "README.md",
         "CARGO_PKG_REPOSITORY": "https://github.com/RustCrypto/hashes",
         "CARGO_PKG_RUST_VERSION": "1.88",
-        "CARGO_PKG_VERSION": "0.11.1",
+        "CARGO_PKG_VERSION": "0.11.3",
         "CARGO_PKG_VERSION_MAJOR": "0",
         "CARGO_PKG_VERSION_MINOR": "11",
-        "CARGO_PKG_VERSION_PATCH": "1",
+        "CARGO_PKG_VERSION_PATCH": "3",
         "CARGO_PKG_VERSION_PRE": "",
     },
     features = [
