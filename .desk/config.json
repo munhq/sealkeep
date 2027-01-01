@@ -111,19 +111,19 @@
     {
       "repo": "munhq/desk",
       "path": ".desk/workflows/buck-base",
-      "at": 1380,
+      "at": 1397,
       "subpath": "workflows/buck-base"
     },
     {
       "repo": "munhq/desk",
       "path": ".desk/workflows/buck-rust",
-      "at": 1380,
+      "at": 1397,
       "subpath": "workflows/buck-rust"
     },
     {
       "repo": "munhq/desk",
       "path": ".desk/workflows/buck-node",
-      "at": 1380,
+      "at": 1397,
       "subpath": "workflows/buck-node"
     }
   ]
